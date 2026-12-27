@@ -84,7 +84,8 @@ def card(repos, days):
     label = f"{GAMES} games, {repos} public repositories, {PROJECTS_42} projects at 42, {total} contributions, longest streak {longest[0]} days"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 195" width="990" height="195" role="img" aria-label="{label}">'
             '<style>@keyframes fadein{to{opacity:1}}</style>'
-            f'<rect x=".5" y=".5" width="989" height="194" rx="6" fill="#1A1B27" stroke="#E4E2E2"/>{"".join(items)}</svg>\n')
+            f'<rect x=".5" y=".5" width="989" height="194" rx="6" fill="#1A1B27" stroke="#E4E2E2"/>'
+            f'<path d="M165 28V170M330 28V170M495 28V170M660 28V170M825 28V170" stroke="#E4E2E2"/>{"".join(items)}</svg>\n')
 
 
 def self_check():
