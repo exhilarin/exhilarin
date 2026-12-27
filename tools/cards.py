@@ -79,7 +79,7 @@ def card(repos, days, height, top, extra):
              ring(742.5, current[0], "Current Streak", span(*current[1:]), icon(742.5, 19.5, FLAME), 13),
              plain(907.5, longest[0], "Longest Streak", span(*longest[1:]))]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 {height}" width="990" height="{height}">'
-            f'<rect x=".5" y=".5" width="989" height="{height - 1}" rx="6" fill="#1A1B27" stroke="#E4E2E2"/>'
+            f'<rect width="990" height="{height}" fill="#1A1B27"/>'
             f'<g transform="translate(0 {top})"><path d="M165 28V170M330 28V170M495 28V170M660 28V170M825 28V170" stroke="#E4E2E2"/>{"".join(items)}</g>{extra}</svg>')
 
 

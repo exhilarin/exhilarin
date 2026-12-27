@@ -16,9 +16,8 @@ LEVELS = {"NONE": EMPTY, "FIRST_QUARTILE": "#2C4470", "SECOND_QUARTILE": "#41639
 STEP, SIZE, LEFT, TOP = 18, 14, 20, 44  # pixels
 WIDTH, HEIGHT, SCALE = 990, 364, 2
 NUMBERS = 170  # where the numbers start, below the calendar
-FRAMES, DELAY, REST = 3, 40, 1500  # frames per cell, milliseconds per frame, pause before the calendar refills
-MOUTH = (5, 18, 32, 40, 32, 18)  # half opening in degrees, one per frame
-CLEAR = 255  # palette index of the transparent corners
+FRAMES, DELAY, REST = 6, 20, 1500  # frames per cell, milliseconds per frame (browsers slow down anything faster), pause before the refill
+MOUTH = (5, 11, 18, 25, 32, 37, 40, 37, 32, 25, 18, 11)  # half opening in degrees, one per frame
 
 
 def fetch_weeks(login):
@@ -78,8 +77,6 @@ def draw(weeks, repos, days):
     for (x, y), level in cells.items():
         cell(x, y, LEVELS[level])
 
-    corners = Image.new("L", board.size, 255)
-    ImageDraw.Draw(corners).rounded_rectangle(box(0, 0, WIDTH, HEIGHT), 6 * SCALE, fill=0)
     # One palette for every frame, so the colours never flicker: the board plus a Pac-Man on each cell colour.
     sample = board.copy()
     for i, color in enumerate(LEVELS.values()):
@@ -94,9 +91,7 @@ def draw(weeks, repos, days):
         image = board.copy()
         if cx is not None:
             image.paste(PURPLE, (round((cx - 10) * SCALE), round((cy - 10) * SCALE)), pacman(angle, MOUTH[len(frames) % len(MOUTH)]))
-        image = image.quantize(palette=palette, dither=Image.Dither.NONE)
-        image.paste(CLEAR, mask=corners)
-        frames.append(image)
+        frames.append(image.quantize(palette=palette, dither=Image.Dither.NONE))
 
     meals = {step: c for c, step in eaten.items()}
     for (step, x, y), (end, nx, ny) in zip(points, points[1:]):
@@ -125,4 +120,4 @@ if __name__ == "__main__":
     frames, durations = draw(fetch_weeks(login), *cards.fetch(login))
     os.makedirs(out, exist_ok=True)
     frames[0].save(os.path.join(out, "card.gif"), save_all=True, append_images=frames[1:], duration=durations, loop=0,
-                   transparency=CLEAR, disposal=1, optimize=False)
+                   disposal=1, optimize=False)
