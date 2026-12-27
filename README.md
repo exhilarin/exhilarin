@@ -34,8 +34,7 @@ const exhilarin = {
 
 ```
 <p align="center">
-    <img width="49%" src="https://raw.githubusercontent.com/exhilarin/exhilarin/refs/heads/output/stats.svg" alt="Games, public projects and 42 projects" />
-    <img width="49%" src="https://streak-stats.demolab.com?user=exhilarin&theme=tokyonight" alt="GitHub Streak" />
+    <img width="100%" src="https://raw.githubusercontent.com/exhilarin/exhilarin/refs/heads/output/card.svg" alt="Games, public projects, 42 projects, contributions and streaks" />
 </p>
 
 
