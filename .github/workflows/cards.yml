@@ -13,7 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/cards.py "$GITHUB_REPOSITORY_OWNER" dist
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libcairo2 fonts-ubuntu
+          pip install -q pillow cairosvg
+          python3 tools/pacman.py "$GITHUB_REPOSITORY_OWNER" dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # One commit on a separate branch, so main's history stays clean.

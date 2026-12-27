@@ -1,7 +1,4 @@
-"""Draw card.svg, the wide profile card: games and projects on the left, contributions and streaks on the right.
-
-Usage: GITHUB_TOKEN=... python3 tools/cards.py <login> <output dir>
-"""
+"""The still part of the profile card: games, projects, contributions and streaks. pacman.py adds the calendar and saves it."""
 import json, os, sys, urllib.request
 from datetime import date, timedelta
 
@@ -57,21 +54,21 @@ def span(first, last):
     return day(first) if first == last else f"{day(first)} - {day(last)}"
 
 
-def text(x, y, s, size, color, weight, delay):
-    return (f'<text x="{x}" y="{y}" text-anchor="middle" font-family="\'Segoe UI\', Ubuntu, sans-serif" font-size="{size}" '
-            f'font-weight="{weight}" fill="{color}" style="opacity:0;animation:fadein .5s linear forwards {delay}s">{s}</text>')
+def text(x, y, s, size, color, weight=400, anchor="middle"):
+    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="Ubuntu" font-size="{size}" font-weight="{weight}" fill="{color}">{s}</text>'
 
 
 def plain(x, n, label, sub):
-    return text(x, 80, f"{n:,}", 28, BLUE, 700, .5) + text(x, 116, label, 14, BLUE, 400, .6) + text(x, 146, sub, 12, GREEN, 400, .7)
+    return text(x, 80, f"{n:,}", 28, BLUE, 700) + text(x, 116, label, 14, BLUE, 400) + text(x, 146, sub, 12, GREEN, 400)
 
 
 def ring(x, n, label, sub, icon, gap):
     return (f'<circle cx="{x}" cy="71" r="40" fill="none" stroke="{BLUE}" stroke-width="5"/><ellipse cx="{x}" cy="31" rx="{gap}" ry="16" fill="#1A1B27"/>{icon}'
-            + text(x, 80, n, 28, PURPLE, 700, .4) + text(x, 140, label, 14, PURPLE, 700, .6) + text(x, 166, sub, 12, GREEN, 400, .7))
+            + text(x, 80, n, 28, PURPLE, 700) + text(x, 140, label, 14, PURPLE, 700) + text(x, 166, sub, 12, GREEN, 400))
 
 
-def card(repos, days):
+def card(repos, days, height, top, extra):
+    """The numbers start at `top`; `extra` is drawn on the same card."""
     current, longest = streaks(days)
     total, since = sum(days.values()), min(days)
     icon = lambda x, y, d: f'<path transform="translate({x} {y})" d="{d}" fill="{BLUE}" fill-rule="evenodd"/>'
@@ -81,11 +78,9 @@ def card(repos, days):
              plain(577.5, total, "Total Contributions", f"{since:%b} {since.day}, {since.year} - Present"),
              ring(742.5, current[0], "Current Streak", span(*current[1:]), icon(742.5, 19.5, FLAME), 13),
              plain(907.5, longest[0], "Longest Streak", span(*longest[1:]))]
-    label = f"{GAMES} games, {repos} public repositories, {PROJECTS_42} projects at 42, {total} contributions, longest streak {longest[0]} days"
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 195" width="990" height="195" role="img" aria-label="{label}">'
-            '<style>@keyframes fadein{to{opacity:1}}</style>'
-            f'<rect x=".5" y=".5" width="989" height="194" rx="6" fill="#1A1B27" stroke="#E4E2E2"/>'
-            f'<path d="M165 28V170M330 28V170M495 28V170M660 28V170M825 28V170" stroke="#E4E2E2"/>{"".join(items)}</svg>\n')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 {height}" width="990" height="{height}">'
+            f'<rect x=".5" y=".5" width="989" height="{height - 1}" rx="6" fill="#1A1B27" stroke="#E4E2E2"/>'
+            f'<g transform="translate(0 {top})"><path d="M165 28V170M330 28V170M495 28V170M660 28V170M825 28V170" stroke="#E4E2E2"/>{"".join(items)}</g>{extra}</svg>')
 
 
 def self_check():
@@ -93,12 +88,3 @@ def self_check():
     assert run([1, 1, 1, 0, 2, 0]) == (1, 3)  # a quiet today keeps yesterday's streak
     assert run([1, 1, 0, 0]) == (0, 2)
     assert run([0, 0]) == (0, 0)
-
-
-if __name__ == "__main__":
-    self_check()
-    login, out = sys.argv[1:]
-    svg = card(*fetch(login))
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "card.svg"), "w", encoding="utf-8") as f:
-        f.write(svg)
