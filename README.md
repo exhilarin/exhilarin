@@ -18,7 +18,7 @@ const exhilarin = {
         twinova: "Space-themed mobile tile-matching puzzle" - [Developing],
         tiles_triolet: "Mobile triple-match puzzle with 10 worlds" - [Developing]
     },
-    software_language: "c#, c++, c, python, sql, javascript",
+    software_language: ["C#", "C++", "C", "Python", "SQL", "JavaScript"],
     tools: ["Unity 6", "Git", "Linux"],
     hobbies: {
         art: ["Draw Something", "Animate Gif", "Pixel Art" ...],

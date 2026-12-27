@@ -12,6 +12,7 @@ import cards
 from cards import GREEN, PURPLE, query
 
 EMPTY = "#24283B"
+CLEAR = 255  # palette index of the transparent corners
 LEVELS = {"NONE": EMPTY, "FIRST_QUARTILE": "#2C4470", "SECOND_QUARTILE": "#41639F", "THIRD_QUARTILE": "#5884CE", "FOURTH_QUARTILE": "#70A5FD"}
 STEP, SIZE, LEFT, TOP = 18, 14, 20, 44  # pixels
 WIDTH, HEIGHT, SCALE = 990, 364, 2
@@ -77,6 +78,8 @@ def draw(weeks, repos, days):
     for (x, y), level in cells.items():
         cell(x, y, LEVELS[level])
 
+    corners = Image.new("L", board.size, 255)
+    ImageDraw.Draw(corners).rounded_rectangle(box(0, 0, WIDTH, HEIGHT), 6 * SCALE, fill=0)
     # One palette for every frame, so the colours never flicker: the board plus a Pac-Man on each cell colour.
     sample = board.copy()
     for i, color in enumerate(LEVELS.values()):
@@ -91,7 +94,9 @@ def draw(weeks, repos, days):
         image = board.copy()
         if cx is not None:
             image.paste(PURPLE, (round((cx - 10) * SCALE), round((cy - 10) * SCALE)), pacman(angle, MOUTH[len(frames) % len(MOUTH)]))
-        frames.append(image.quantize(palette=palette, dither=Image.Dither.NONE))
+        image = image.quantize(palette=palette, dither=Image.Dither.NONE)
+        image.paste(CLEAR, mask=corners)
+        frames.append(image)
 
     meals = {step: c for c, step in eaten.items()}
     for (step, x, y), (end, nx, ny) in zip(points, points[1:]):
@@ -120,4 +125,4 @@ if __name__ == "__main__":
     frames, durations = draw(fetch_weeks(login), *cards.fetch(login))
     os.makedirs(out, exist_ok=True)
     frames[0].save(os.path.join(out, "card.gif"), save_all=True, append_images=frames[1:], duration=durations, loop=0,
-                   disposal=1, optimize=False)
+                   transparency=CLEAR, disposal=1, optimize=False)
